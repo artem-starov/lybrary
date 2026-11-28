@@ -42,6 +42,17 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx electron-builder --win portable --publish never
+      - name: Find EXE
+        run: |
+          ls -la desktop/dist || true
+          f=$(ls desktop/dist/*.exe 2>/dev/null | head -n1)
+          test -n "$f" || { echo "EXE не знайдено в desktop/dist"; exit 1; }
+          if [ "$f" != "desktop/dist/NMT-Desktop.exe" ]; then cp "$f" desktop/dist/NMT-Desktop.exe; fi
+          ls -la desktop/dist/NMT-Desktop.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NMT-Desktop
+          path: desktop/dist/NMT-Desktop.exe
       - name: Version file
         run: |
           printf '{"build": %s}' "$GITHUB_RUN_NUMBER" > desktop/dist/version.json
