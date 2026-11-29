@@ -29,9 +29,10 @@ jobs:
         run: |
           mkdir -p desktop/img
           # Якщо файли програми лежать у корені репозиторію (а не в папці desktop) — переносимо їх
-          for f in package.json main.js preload.js index.html style.css app.js; do
+          for f in package.json main.js preload.js index.html style.css app.js icon.ico icon.png; do
             if [ ! -f "desktop/$f" ] && [ -f "$f" ]; then cp "$f" "desktop/$f"; fi
           done
+          test -f desktop/icon.ico || echo "УВАГА: немає icon.ico — інсталятор буде зі стандартною іконкою"
           test -f desktop/package.json || { echo "Немає package.json ні в desktop/, ні в корені репозиторію"; exit 1; }
           cp -r app/src/main/assets/img/. desktop/img/ || true
           cp data.json data_ukr.json desktop/
@@ -41,18 +42,18 @@ jobs:
         working-directory: desktop
         run: |
           npm install --no-audit --no-fund
-          npx electron-builder --win portable --publish never
+          npx electron-builder --win nsis --publish never -c.extraMetadata.version=1.0.${GITHUB_RUN_NUMBER}
       - name: Find EXE
         run: |
           ls -la desktop/dist || true
           f=$(ls desktop/dist/*.exe 2>/dev/null | head -n1)
           test -n "$f" || { echo "EXE не знайдено в desktop/dist"; exit 1; }
-          if [ "$f" != "desktop/dist/NMT-Desktop.exe" ]; then cp "$f" desktop/dist/NMT-Desktop.exe; fi
-          ls -la desktop/dist/NMT-Desktop.exe
+          if [ "$f" != "desktop/dist/NMT-Setup.exe" ]; then cp "$f" desktop/dist/NMT-Setup.exe; fi
+          ls -la desktop/dist/NMT-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: NMT-Desktop
-          path: desktop/dist/NMT-Desktop.exe
+          name: NMT-Setup
+          path: desktop/dist/NMT-Setup.exe
       - name: Version file
         run: |
           printf '{"build": %s}' "$GITHUB_RUN_NUMBER" > desktop/dist/version.json
@@ -61,6 +62,6 @@ jobs:
           tag_name: desktop-latest
           name: Версія для комп'ютера
           files: |
-            desktop/dist/NMT-Desktop.exe
+            desktop/dist/NMT-Setup.exe
             desktop/dist/version.json
           make_latest: false
