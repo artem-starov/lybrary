@@ -104,7 +104,7 @@ ipcMain.handle('update', async () => {
     if (r.status !== 200) return null;
     const j = await r.json();
     if (typeof j.build === 'number' && j.build > local) {
-      return { url: 'https://github.com/' + REPO + '/releases/download/desktop-latest/NMT-Desktop.exe' };
+      return { url: 'https://github.com/' + REPO + '/releases/download/desktop-latest/NMT-Setup.exe' };
     }
   } catch (e) {}
   return null;
@@ -118,6 +118,7 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: '#07122B',
     title: 'НМТ Навчання',
+    icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -134,6 +135,8 @@ function createWindow() {
   w.webContents.on('will-navigate', (e) => e.preventDefault());
   w.loadFile('index.html');
 }
+
+app.setAppUserModelId('com.nmt.desktop');
 
 app.whenReady().then(() => {
   createWindow();
