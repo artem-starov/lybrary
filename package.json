@@ -11,12 +11,16 @@
   "build": {
     "appId": "com.nmt.desktop",
     "productName": "NMT",
+    "directories": {
+      "buildResources": "."
+    },
     "files": [
       "main.js",
       "preload.js",
       "index.html",
       "style.css",
       "app.js",
+      "icon.png",
       "data.json",
       "data_ukr.json",
       "repo.txt",
@@ -24,11 +28,24 @@
       "img/**"
     ],
     "win": {
-      "target": "portable",
-      "signAndEditExecutable": false
+      "target": "nsis",
+      "icon": "icon.ico"
     },
-    "portable": {
-      "artifactName": "NMT-Desktop.exe"
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "НМТ Навчання",
+      "uninstallDisplayName": "НМТ Навчання",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "language": "1058",
+      "artifactName": "NMT-Setup.exe"
     }
   },
   "devDependencies": {
